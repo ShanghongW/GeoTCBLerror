@@ -45,8 +45,12 @@ without this step. Read it with `numpy.load(..., allow_pickle=False)`.
 | --- | --- | --- |
 | Fig2.py | Fig2.npz | Full-stress transfer rate and backscatter frequency |
 | Fig3.py | Fig3.csv | Stress and deviatoric transfer errors relative to the six-term fits |
-| Fig4.py | Fig4.npz | Radial–height sections of ten-term minus six-term squared errors |
+| Fig4.py | Fig4.npz, Fig4_wind.npz | Radial–height sections of ten-term minus six-term squared errors and mean radial wind |
 | Fig5.py | Fig5.csv | Cumulative changes in parallel stress and deviatoric transfer errors with strain intensity |
+
+In Figure 4, the dashed contours show unfiltered radial velocity in m/s
+(positive outwards). The array `ur` is averaged over 720 azimuths and 36 outputs
+at the same normalised radii and heights as the error fields.
 
 These inputs are processed plotting data. The repository does not contain
 the raw simulation fields or the fitting pipeline for Figures 2–5.

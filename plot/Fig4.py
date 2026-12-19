@@ -1,4 +1,5 @@
 """Figure 4. Azimuthal and time means of paired squared-error differences."""
+import matplotlib.patheffects as pe
 from matplotlib.colors import AsinhNorm
 from matplotlib.ticker import AutoMinorLocator
 from FigStyle import DATA, np, panel, plt, save, setup
@@ -12,6 +13,14 @@ def sections():
     np.testing.assert_allclose(x, np.arange(101)/100)
     np.testing.assert_array_equal(z, np.arange(700, 1101, 100))
     assert values.shape == (2, 3, len(z), len(x)) and np.isfinite(values).all()
+    with np.load(DATA/'Fig4_wind.npz') as wind:
+        np.testing.assert_array_equal(wind['radius'], x)
+        np.testing.assert_array_equal(wind['height'], z)
+        ur = wind['ur']
+    assert ur.shape == (len(z), len(x)) and np.isfinite(ur).all()
+    speeds = [1, 3, 5]
+    profile = np.array([np.interp(825, z, col) for col in ur.T])
+    anchors = [(np.interp(speed, profile, x), 825) for speed in speeds]
 
     fig, axes = plt.subplots(2, 3, figsize=(6.9, 4.50), sharex=True, sharey=True,
                              layout='constrained')
@@ -31,7 +40,13 @@ def sections():
             shade = ax.contourf(x, z, field, levels=levels, norm=norm, cmap='RdBu_r', zorder=1)
             if field.min() < 0 < field.max():
                 ax.contour(x, z, field, levels=[0], colors='0.24', linewidths=.84, zorder=3)
-            ax.axvline(.75, ls=(0,(4,3)), lw=.9, c='.2')
+            ax.axvline(.75, ls=':', lw=.9, c='.2')
+            wind_lines = ax.contour(x, z, ur, levels=speeds, colors='#59124e',
+                                    linestyles=[(0, (5, 2))], linewidths=.85, zorder=4)
+            wind_lines.set_path_effects([pe.withStroke(linewidth=1.5, foreground='white', alpha=.8)])
+            for text in ax.clabel(wind_lines, manual=anchors, inline_spacing=2,
+                                  fontsize=9, fmt='%d', use_clabeltext=True):
+                text.set_path_effects([pe.withStroke(linewidth=1.9, foreground='white')])
             ax.set(xticks=np.linspace(0,1,6), yticks=z, xlim=(0,1), ylim=(700,1100))
             ax.xaxis.set_minor_locator(AutoMinorLocator(4))
             ax.tick_params(labelsize=9.5)
